@@ -27,7 +27,7 @@
       try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
       // Cross-fade the whole page where the browser can; otherwise just switch.
       var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (document.startViewTransition && !calm) document.startViewTransition(paint);
+      if (document.startViewTransition && !calm) document.startViewTransition(paint).ready.catch(function () {});
       else paint();
     });
 

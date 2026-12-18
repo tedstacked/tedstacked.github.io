@@ -1,6 +1,7 @@
 /* ------------------------------------------------------------------
    1. Font and colours
-   Colours are the roles from design/emerald-palette.html. Light is the default.
+   Colours are the roles from design/olive-palette.html. The olive comes from
+   the backdrop of a photoshoot. Light is the default.
    ------------------------------------------------------------------ */
 
 @font-face {
@@ -12,46 +13,77 @@
 }
 
 :root {
-  --bg: #F8FBF9;
-  --surface: #FFFFFF;
-  --surface-2: #EEF4F1;
-  --border: #D9E2DE;
-  --border-strong: #76847D;
-  --text: #16221D;
-  --text-muted: #515F58;
-  --link: #04694B;
-  --brand: #03865E;
-  --on-brand: #FFFFFF;
-  --brand-soft: #D6F6E3;
-  --on-brand-soft: #005139;
-  --focus: #03865E;
+  --bg: #F6F2E7;
+  --bg-alt: #EFEADC;
+  --surface: #FFFDF7;
+  --surface-2: #EEE8D8;
+  --border: #DCD4BE;
+  --border-strong: #7F7558;
+  --text: #1F1B11;
+  --text-muted: #5B5440;
+  --link: #57491A;
+  --brand: #5F533B;
+  --on-brand: #FFFDF7;
+  --brand-soft: #E7DFC6;
+  --on-brand-soft: #453C1E;
+  --focus: #5F533B;
   --status: #7A4D04;
   --status-soft: #FDEDC9;
-  /* The big emerald sections (Home and Contact) */
-  --field: var(--brand);
-  --on-field: var(--on-brand);
+
+  /* Gradients */
+  --brand-grad: linear-gradient(135deg, #7A6C4C, #5F533B);
+  --card: linear-gradient(180deg, var(--surface), color-mix(in srgb, var(--surface) 55%, var(--surface-2)));
+  --rail-edge: var(--border-strong);
+
+  /* The olive backdrop (Home and Contact). The same in light and dark. */
+  --field-glow: #776A4D;
+  --field: #5F533B;
+  --field-deep: #453B29;
+  --on-field: #FBF7EC;
+
+  /* Space kept free on the right for the rail, and the page's side padding. */
+  --rail-space: 4.25rem;
+  --gutter: 1.25rem;
+  --gutter-end: 0.25rem;
+
+  /* What a section draws with. .field swaps these for the olive backdrop. */
+  --fg: var(--text);
+  --muted: var(--text-muted);
+  --line: var(--border);
+  --accent: var(--link);
+  --ring: var(--focus);
+
   color-scheme: light;
 }
 
 :root[data-theme="dark"] {
-  --bg: #0C120F;
-  --surface: #131C18;
-  --surface-2: #1C2521;
-  --border: #2A3631;
-  --border-strong: #6D7B74;
-  --text: #E5EDE9;
-  --text-muted: #A0AFA8;
-  --link: #83DBB1;
-  --brand: #4EC695;
-  --on-brand: #012217;
-  --brand-soft: #123226;
-  --on-brand-soft: #B1ECCC;
-  --focus: #83DBB1;
+  --bg: #13110B;
+  --bg-alt: #0F0E09;
+  --surface: #1C1A12;
+  --surface-2: #26231A;
+  --border: #39341F;
+  --border-strong: #8D8364;
+  --text: #F2EDDE;
+  --text-muted: #B4AB93;
+  --link: #D9CA94;
+  --brand: #CDBE87;
+  --on-brand: #1A160A;
+  --brand-soft: #2E2A1A;
+  --on-brand-soft: #E0D5AB;
+  --focus: #E0D5AB;
   --status: #EFC876;
   --status-soft: #3A2B11;
-  --field: var(--brand-soft);
-  --on-field: var(--on-brand-soft);
+  --brand-grad: linear-gradient(135deg, #DDCF9B, #B5A66F);
+  --rail-edge: color-mix(in srgb, var(--text) 56%, transparent);
   color-scheme: dark;
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --rail-space: 12.5rem;
+    --gutter: clamp(2rem, 4vw, 3.5rem);
+    --gutter-end: var(--gutter);
+  }
 }
 
 /* ------------------------------------------------------------------
@@ -74,16 +106,16 @@ body {
   line-height: 1.6;
 }
 
-h1, h2, h3, p, ul, ol, dl { margin: 0; }
+h1, h2, h3, h4, p, ul, ol, dl, dd { margin: 0; }
 h1, h2, h3 { text-wrap: balance; }
 p { text-wrap: pretty; }
-a { color: var(--accent, var(--link)); text-underline-offset: 0.2em; }
+a { color: var(--accent); text-underline-offset: 0.2em; }
 a:hover { text-decoration-thickness: 2px; }
 
 ::selection { background: var(--brand); color: var(--on-brand); }
 
 :focus-visible {
-  outline: 3px solid var(--ring, var(--focus));
+  outline: 3px solid var(--ring);
   outline-offset: 3px;
 }
 main:focus { outline: none; }
@@ -103,47 +135,55 @@ main:focus { outline: none; }
 }
 .skip:focus { left: 1rem; }
 
+h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
 /* ------------------------------------------------------------------
-   3. The bar: section links and the light/dark switch
+   3. The rail: section links and the light/dark switch, on the right
+   Icons only on small screens, icons and names from 64rem up.
    ------------------------------------------------------------------ */
 
-.bar {
+.rail {
   position: fixed;
   z-index: 10;
-  top: 0.75rem;
-  left: 0;
-  right: 0;
-  width: fit-content;
-  max-width: calc(100% - 1.5rem);
-  margin-inline: auto;
+  top: 50%;
+  right: 0.5rem;
+  transform: translateY(-50%);
   display: flex;
+  flex-direction: column;
   align-items: center;
   gap: 0.25rem;
-  padding: 0.25rem;
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: 999px;
-  box-shadow: 0 0.5rem 1.5rem -0.5rem rgb(0 0 0 / 0.3);
-}
-
-.nav { min-width: 0; }
-.nav__scroll {
-  position: relative;
-  overflow-x: auto;
+  max-height: calc(100vh - 1rem);
+  max-height: calc(100svh - 1rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   scrollbar-width: none;
-  border-radius: 999px;
+  padding: 0.25rem;
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--rail-edge);
+  border-radius: 1.65rem;
+  box-shadow: 0 1rem 2.5rem -1rem rgb(0 0 0 / 0.5);
 }
-.nav__scroll::-webkit-scrollbar { display: none; }
-.nav ul { display: flex; padding: 0; list-style: none; }
+.rail::-webkit-scrollbar { display: none; }
+
+.nav { position: relative; }
+.nav ul { display: grid; padding: 0; list-style: none; }
 
 .nav a {
   position: relative;
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 0.45rem;
-  min-height: 2.75rem;
-  padding: 0 0.95rem;
-  border-radius: 999px;
+  justify-content: center;
+  gap: 0.6rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 1.4rem;
   color: var(--text-muted);
   font-size: 0.9375rem;
   font-weight: 600;
@@ -151,34 +191,50 @@ main:focus { outline: none; }
   white-space: nowrap;
   transition: color 0.2s;
 }
+.nav a .icon { width: 1.25rem; height: 1.25rem; }
 .nav a:hover { color: var(--text); }
 .nav a[aria-current] { color: var(--on-brand); }
 .nav a:focus-visible { outline-offset: -3px; }
 .nav a[aria-current]:focus-visible { outline-color: var(--on-brand); }
 
-/* The green pill that slides to the section you are in. main.js moves it. */
+/* On small screens the name is still there for screen readers, just not drawn. */
+.nav__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* The olive pill that slides to the section you are in. main.js moves it. */
 .nav__thumb {
   position: absolute;
   top: 0;
   left: 0;
-  width: 0;
-  height: 100%;
-  border-radius: 999px;
-  background: var(--brand);
+  width: 100%;
+  height: 2.75rem;
+  border-radius: 1.4rem;
+  background: var(--brand-grad);
+  opacity: 0;
+}
+.nav.is-ready .nav__thumb {
+  opacity: 1;
   transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-              width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+              height 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* The switch: a track with a knob that slides. Sun = light, moon = dark. */
+/* The switch: a track with a knob that slides. Sun = light, moon = dark.
+   On small screens the whole track is turned on its side to fit the rail. */
 .switch {
   flex: none;
   display: grid;
   place-items: center;
-  height: 2.75rem;
-  padding: 0 0.25rem;
+  width: 2.75rem;
+  height: 4.5rem;
+  padding: 0;
   background: none;
   border: 0;
-  border-radius: 999px;
+  border-radius: 1.4rem;
   cursor: pointer;
 }
 html:not(.js) .switch { display: none; }
@@ -186,11 +242,13 @@ html:not(.js) .switch { display: none; }
 .switch__track {
   position: relative;
   display: block;
+  flex: none;
   width: 3.75rem;
   height: 2rem;
   background: var(--surface-2);
   border: 1px solid var(--border-strong);
   border-radius: 999px;
+  transform: rotate(90deg);
 }
 .switch__knob {
   position: absolute;
@@ -201,7 +259,7 @@ html:not(.js) .switch { display: none; }
   width: 1.625rem;
   height: 1.625rem;
   border-radius: 50%;
-  background: var(--brand);
+  background: var(--brand-grad);
   color: var(--on-brand);
   transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -209,6 +267,7 @@ html:not(.js) .switch { display: none; }
   grid-area: 1 / 1;
   width: 1rem;
   height: 1rem;
+  rotate: -90deg;   /* keeps the sun and moon upright inside the turned track */
   transition: opacity 0.2s, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .switch__moon { opacity: 0; transform: rotate(-60deg); }
@@ -217,140 +276,135 @@ html:not(.js) .switch { display: none; }
 :root[data-theme="dark"] .switch__sun { opacity: 0; transform: rotate(60deg); }
 :root[data-theme="dark"] .switch__moon { opacity: 1; transform: none; }
 
+@media (min-width: 64rem) {
+  .rail {
+    right: 1.25rem;
+    align-items: stretch;
+    padding: 0.375rem;
+  }
+  .nav a {
+    justify-content: flex-start;
+    width: auto;
+    padding: 0 1.25rem 0 1rem;
+  }
+  .nav__label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+  .switch {
+    width: auto;
+    height: 2.75rem;
+    margin-top: 0.25rem;
+  }
+  .switch__track { transform: none; }
+  .switch__knob .icon { rotate: none; }
+}
+
 /* ------------------------------------------------------------------
-   4. Sheets: each section is a full-height sheet
+   4. Sections: one long page, one section under another
+   Nothing slides over anything. Each section after the first has round
+   top corners that sit on the empty bottom edge of the one before, and
+   every other section is a shade apart (--bg-alt).
    ------------------------------------------------------------------ */
 
-.mark { height: 0; }
-
-.sheet {
-  --sheet-bg: var(--surface);
-  --fg: var(--text);
-  --muted: var(--text-muted);
-  --line: var(--border);
-  --accent: var(--link);
-  --ring: var(--focus);
+.section {
   position: relative;
-  display: grid;
-  min-height: 100vh;
-  min-height: 100svh;
-  background: var(--sheet-bg);
+  padding-right: var(--rail-space);
+  background:
+    radial-gradient(60rem 36rem at 100% 0%, color-mix(in srgb, var(--field-glow) 22%, transparent), transparent 70%),
+    var(--section-bg, var(--bg));
   color: var(--fg);
 }
-.sheet--alt { --sheet-bg: var(--surface-2); }
-.sheet--field {
-  --sheet-bg: var(--field);
+.section--alt { --section-bg: var(--bg-alt); }
+.section + .section {
+  margin-top: -2rem;
+  border-radius: 2rem 2rem 0 0;
+  box-shadow: 0 -1.25rem 3rem -1.5rem rgb(0 0 0 / 0.45);
+}
+
+/* The olive backdrop: lighter in the middle, darker at the edges, like a studio backdrop. */
+.field {
   --fg: var(--on-field);
   --muted: var(--on-field);
   --line: color-mix(in srgb, var(--on-field) 40%, transparent);
   --accent: var(--on-field);
   --ring: var(--on-field);
+  background: radial-gradient(120% 90% at var(--glow-x, 50%) var(--glow-y, 30%), var(--field-glow) 0%, var(--field) 45%, var(--field-deep) 100%);
+  color: var(--fg);
 }
 
-/* Every sheet after Home has round top corners and sits a little over the one before. */
-.sheet:not(.hero) {
-  margin-top: -2rem;
-  border-radius: 2rem 2rem 0 0;
-  box-shadow: 0 -1.25rem 3rem -1.5rem rgb(0 0 0 / 0.4);
-}
-
-.sheet__in {
+.wrap {
   width: 100%;
   max-width: 72rem;
   margin-inline: auto;
-  padding: 9rem clamp(1.25rem, 5vw, 3.5rem) 5rem;
+  padding: clamp(4.5rem, 11vh, 7rem) var(--gutter-end) clamp(6rem, 14vh, 9.5rem) var(--gutter);
 }
 
-/* Stacking. main.js adds "stack" to <html> and sets --pin, --cover and --enter on each sheet.
-   A sheet stays pinned while the next one slides over it, and dims as it is covered. */
-.stack .sheet {
-  position: sticky;
-  top: var(--pin, 0px);
-}
-.stack .sheet::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: #000;
-  opacity: calc(var(--cover, 0) * 0.45);
-  pointer-events: none;
-}
-.stack .sheet__in {
-  transform: scale(calc(1 - var(--cover, 0) * 0.04));
-  transform-origin: 50% 100%;
-}
-/* --enter runs from 0 to 1 as a sheet slides up into view: the heading settles
-   into place first, then the content. */
-.stack .split > h2 {
-  opacity: calc(var(--enter, 1) / 0.7);
-  transform: translateY(calc(clamp(0, 1 - var(--enter, 1) / 0.7, 1) * 2rem));
-}
-.stack .split__body {
-  opacity: calc((var(--enter, 1) - 0.1) / 0.75);
-  transform: translateY(calc(clamp(0, 1 - (var(--enter, 1) - 0.1) / 0.75, 1) * 2rem));
-}
-
-/* Heading on the left, content on the right (stacked on small screens). */
-.split {
-  display: grid;
-  align-content: center;
-  gap: 2rem;
-}
-.split > h2 {
-  font-size: clamp(2.25rem, 1.5rem + 2.4vw, 2.625rem);
+/* A section's title */
+.section > .wrap > h2 {
+  margin-bottom: clamp(1.75rem, 5vh, 3.25rem);
+  font-size: clamp(2.125rem, 1.4rem + 3.4vw, 4rem);
   font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  line-height: 1;
+  letter-spacing: -0.035em;
 }
-.split__body > h3 { margin-top: 2.75rem; }
-.split__body > h3:first-child { margin-top: 0; }
-
-h3 {
-  font-size: 1.25rem;
-  font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-}
-
-@media (min-width: 60rem) {
-  .split {
-    grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
-    gap: 3rem;
-  }
-  .split > h2 {
-    position: sticky;
-    top: 6.75rem;
-    align-self: start;
-  }
-}
+.section > .wrap > h3 { margin-top: 2.75rem; }
+.section > .wrap > h2 + h3 { margin-top: 0; }
 
 /* ------------------------------------------------------------------
-   5. Home
+   5. Home: name and photo on the olive backdrop
    ------------------------------------------------------------------ */
 
+.section--home { padding-right: 0; background: var(--bg); }
+
+.hero {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-right: var(--rail-space);
+  overflow: hidden;
+}
 .hero__in {
   display: grid;
   align-content: center;
-  gap: 2rem;
-  padding-top: 6rem;
+  gap: 1.25rem;
+  padding-top: 1.5rem;
+  padding-bottom: 4.5rem;
 }
 
 .hero h1 {
-  font-size: clamp(3.25rem, 1.6rem + 7.4vw, 6rem);
+  font-size: clamp(2.75rem, 1.5rem + 6vw, 5.25rem);
   font-weight: 700;
-  line-height: 0.92;
+  line-height: 0.94;
   letter-spacing: -0.04em;
 }
+/* Role and place sit on one line with a dot between. When the place drops to a
+   second line, its dot lands in the strip on the left that clip-path hides. */
 .hero__role {
-  margin-top: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  margin: 1rem 0 0 -1em;
+  clip-path: inset(0 0 0 1em);
   font-size: 1.125rem;
   font-weight: 500;
 }
+.hero__role > span {
+  position: relative;
+  padding-left: 1em;
+}
+.hero__dot {
+  position: absolute;
+  left: 0;
+  width: 1em;
+  text-align: center;
+}
 .hero__lead {
   max-width: 30ch;
-  margin-top: 1.5rem;
-  font-size: clamp(1.375rem, 1.05rem + 1.5vw, 2rem);
+  margin-top: 1.25rem;
+  font-size: clamp(1.25rem, 1rem + 1.4vw, 1.875rem);
   font-weight: 500;
   line-height: 1.25;
   letter-spacing: -0.01em;
@@ -360,7 +414,7 @@ h3 {
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem;
-  margin-top: 2rem;
+  margin-top: 1.75rem;
   padding: 0;
   list-style: none;
 }
@@ -380,83 +434,199 @@ h3 {
 }
 .btn:hover {
   background: var(--on-field);
-  color: var(--field);
+  color: var(--field-deep);
 }
 
-/* The photo sits on top of two outlined sheets, like a small stack. */
+/* The photo. No frame: the mask cuts it to the person's outline and fades the
+   chest out, so it sits straight on the backdrop. */
 .portrait {
-  position: relative;
-  width: clamp(8.5rem, 30vw, 20rem);
-  aspect-ratio: 4 / 5;
-}
-.portrait__sheet,
-.portrait__frame {
-  position: absolute;
-  inset: 0;
-  border: 2px solid var(--on-field);
-  border-radius: clamp(1.25rem, 3vw, 2rem);
-}
-.portrait__sheet { transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
-.portrait__sheet:nth-child(1) { transform: translate(9%, 6%) rotate(8deg); opacity: 0.4; }
-.portrait__sheet:nth-child(2) { transform: translate(4.5%, 3%) rotate(4deg); opacity: 0.7; }
-.portrait:hover .portrait__sheet:nth-child(1) { transform: translate(13%, 8%) rotate(12deg); }
-.portrait:hover .portrait__sheet:nth-child(2) { transform: translate(6.5%, 4%) rotate(6deg); }
-
-.portrait__frame {
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  background: color-mix(in srgb, var(--on-field) 16%, var(--field));
-}
-.portrait__initials {
-  font-size: clamp(2.5rem, 9vw, 6rem);
-  font-weight: 700;
-  letter-spacing: -0.04em;
+  order: -1;   /* above the name on small screens */
+  width: min(100%, 21rem);
+  margin-inline: auto;
 }
 .portrait img {
-  position: absolute;
-  inset: 0;
+  display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
+  -webkit-mask: url("assets/profile-mask.png") center / 100% 100% no-repeat;
+  mask: url("assets/profile-mask.png") center / 100% 100% no-repeat;
+}
+
+@media (min-width: 40rem) {
+  .portrait { width: 26rem; }
 }
 
 @media (min-width: 60rem) {
+  .hero { --glow-x: 68%; --glow-y: 62%; }
+  /* Name on the left; the photo on the right, standing on the bottom edge. */
   .hero__in {
     grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr);
+    align-content: stretch;
     align-items: center;
-    gap: 4rem;
-    padding-top: 7rem;
+    gap: 2rem;
+    padding-top: 3rem;
+    padding-bottom: 0;
   }
-  .portrait { order: 2; margin-right: 2rem; }
+  .hero__text { position: relative; z-index: 1; padding-bottom: 3rem; }
+  .portrait {
+    order: 2;
+    align-self: end;
+    width: clamp(20rem, 46vw, 42rem);
+    margin: 0 0 0 -4rem;
+  }
 }
 
 /* ------------------------------------------------------------------
-   6. About, chips
+   6. About, and the stack cards
    ------------------------------------------------------------------ */
 
+/* About sits a little over the bottom of the backdrop, with round top corners. */
+.about {
+  position: relative;
+  isolation: isolate;   /* keeps the moving cards in their own layer, under the rail */
+  margin-top: -2rem;
+  padding-right: var(--rail-space);
+  border-radius: 2rem 2rem 0 0;
+  background:
+    radial-gradient(50rem 30rem at 100% 0%, color-mix(in srgb, var(--field-glow) 20%, transparent), transparent 70%),
+    var(--bg);
+  box-shadow: 0 -1.25rem 3rem -1.5rem rgb(0 0 0 / 0.5);
+}
+.about__in {
+  position: relative;   /* main.js measures the cards and the pile from this box */
+  display: grid;
+  grid-template-areas: "title" "prose" "deck";
+  gap: 1.75rem;
+  padding-top: clamp(4rem, 10vh, 6rem);
+  padding-bottom: clamp(6rem, 14vh, 9.5rem);
+}
+.about h2 {
+  grid-area: title;
+  font-size: clamp(2.125rem, 1.5rem + 2.4vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
 .prose {
+  grid-area: prose;
   max-width: 38rem;
-  font-size: clamp(1.1875rem, 1rem + 0.7vw, 1.4375rem);
+  font-size: clamp(1.125rem, 1rem + 0.7vw, 1.4375rem);
   line-height: 1.5;
 }
 .prose p + p { margin-top: 1em; }
 
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.9rem;
+/* The deck: a heading, the row of cards, and the place where the cards pile up first.
+   On small screens the pile sits at the top of the (still empty) grid. */
+.deck {
+  grid-area: deck;
+  display: grid;
+  grid-template-areas: "head" "cards";
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.deck h3 { grid-area: head; }
+.deck__cards {
+  grid-area: cards;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: dense;
+  gap: 0.6rem;
   padding: 0;
   list-style: none;
 }
-.chips li {
-  padding: 0.25rem 0.85rem;
-  font-size: 0.9375rem;
+.deck__pile {
+  grid-area: cards;
+  align-self: start;
+  height: 9rem;
+  pointer-events: none;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3.5rem;
+  padding: 0.5rem 0.6rem 0.5rem 0.5rem;
+  background: var(--card);
+  border: 1px solid var(--border-strong);
+  border-radius: 0.9rem;
+  box-shadow: 0 0.75rem 1.25rem -0.75rem rgb(0 0 0 / 0.45);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+/* A card that stands for a group: the name, with its members in small text under it. */
+.card--wide { grid-column: 1 / -1; }
+.card__text { display: grid; min-width: 0; }
+.card small {
+  color: var(--muted);
+  font-size: 0.8125rem;
   font-weight: 500;
-  color: var(--on-brand-soft);
+  line-height: 1.3;
+}
+
+/* While the cards are piling up, main.js moves them on every scroll step. */
+.deck.is-stacking .card {
+  will-change: transform, opacity;
+  transition: transform 0.22s ease-out, opacity 0.22s linear;
+}
+
+/* A tool's logo on a white disc, so it reads in dark mode too. */
+.logo {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: #FFFFFF;
+}
+.logo img { width: 1.125rem; height: 1.125rem; object-fit: contain; }
+@media (min-width: 48rem) {
+  .card .logo { width: 2rem; height: 2rem; }
+  .card .logo img { width: 1.25rem; height: 1.25rem; }
+}
+.logo .icon { width: 1.1rem; height: 1.1rem; }
+.logo--icon { background: var(--brand-soft); color: var(--on-brand-soft); }
+.logo--ink { background: #FFFFFF; color: #181717; }
+/* No logo on hand: the first letter instead */
+.logo--letter {
   background: var(--brand-soft);
-  border-radius: 999px;
+  color: var(--on-brand-soft);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+@media (min-width: 48rem) {
+  /* From here up the pile stands beside the text, and the cards are dealt from there. */
+  .about__in {
+    grid-template-areas:
+      "title title"
+      "prose pile"
+      "head  head"
+      "cards cards";
+    grid-template-columns: minmax(0, 1fr) 10rem;
+    column-gap: 2.5rem;
+  }
+  .deck { display: contents; }
+  .deck h3 { margin-top: 1rem; }
+  .deck__cards { grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); margin-top: -0.75rem; }
+  .card--wide { grid-column: auto; }
+  .card { gap: 0.6rem; padding: 0.5rem 0.9rem 0.5rem 0.6rem; font-size: 0.9375rem; }
+  .deck__pile { grid-area: pile; align-self: stretch; height: auto; }
+}
+
+@media (min-width: 80rem) {
+  .about__in {
+    grid-template-areas:
+      "title prose pile"
+      "title head  head"
+      "title cards cards";
+    grid-template-columns: 11rem minmax(0, 1fr) 13.5rem;
+    column-gap: 3rem;
+  }
 }
 
 /* ------------------------------------------------------------------
@@ -465,10 +635,11 @@ h3 {
 
 .timeline {
   position: relative;
+  max-width: 46rem;
   padding: 0 0 0 2rem;
   list-style: none;
 }
-/* The grey line, and a green line on top of it that grows as you scroll. */
+/* The grey line, and an olive line on top of it that grows as you scroll. */
 .timeline::before,
 .timeline::after {
   content: "";
@@ -482,11 +653,11 @@ h3 {
 .timeline::after {
   background: var(--brand);
   transform-origin: 50% 0;
+  /* --read runs from 0 to 1 as you scroll down the list (main.js sets it). */
+  transform: scaleY(var(--read, 1));
 }
-/* --read runs from 0 to 1 as you scroll down the list. */
-.stack .timeline::after { transform: scaleY(var(--read, 1)); }
 
-.job { position: relative; max-width: 42rem; }
+.job { position: relative; }
 .job + .job { margin-top: 2.75rem; }
 .job::before {
   content: "";
@@ -498,7 +669,7 @@ h3 {
   height: 1rem;
   border: 2px solid var(--border-strong);
   border-radius: 50%;
-  background: var(--sheet-bg);
+  background: var(--section-bg, var(--bg));
 }
 .job--now::before {
   border-color: var(--brand);
@@ -514,26 +685,33 @@ h3 {
 .job li::marker { color: var(--muted); }
 
 /* ------------------------------------------------------------------
-   8. Building
+   8. Building: one card per project, with what it is built with
    ------------------------------------------------------------------ */
 
 .projects { display: grid; gap: 1rem; }
-@media (min-width: 44rem) {
+@media (min-width: 48rem) {
   .projects { grid-template-columns: 1fr 1fr; }
 }
 
 .project {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
-  min-height: 13rem;
+  gap: 0.75rem;
   padding: 1.5rem;
-  background: var(--bg);
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: 1.25rem;
   transition: border-color 0.2s;
 }
 .project:hover { border-color: var(--border-strong); }
+
+.built { display: grid; gap: 0.9rem; margin-top: 0.5rem; }
+.built dt {
+  margin-bottom: 0.5rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
 
 .project__link {
   display: inline-flex;
@@ -560,45 +738,77 @@ h3 {
   vertical-align: middle;
 }
 
-/* ------------------------------------------------------------------
-   9. Stack
-   ------------------------------------------------------------------ */
-
-.spec { margin-top: 1rem; }
-.spec > div {
-  display: grid;
-  grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
-  gap: 0.15rem 1.5rem;
-  padding: 0.8rem 0;
-  border-top: 1px solid var(--line);
+/* Chips with a tool's logo */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
 }
-.spec > div:last-child { border-bottom: 1px solid var(--line); }
-.spec dt { color: var(--muted); }
-.spec dd { margin: 0; }
-
-@media (max-width: 36rem) {
-  .spec > div { grid-template-columns: 1fr; }
-}
-
-/* Chips with a tool's logo. The logo sits on a white disc so it reads in dark mode too. */
 .chips--logo li {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   padding: 0.3rem 0.9rem 0.3rem 0.35rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
   color: var(--fg);
   background: var(--surface);
   border: 1px solid var(--border);
+  border-radius: 999px;
 }
-.logo {
+/* Not in the code yet: a dashed edge */
+.chips--next li {
+  background: none;
+  border: 1px dashed var(--border-strong);
+}
+.section > .wrap > h3 + .chips { margin-top: 1rem; }
+
+/* ------------------------------------------------------------------
+   9. Stack: one cell per area, in a grid with hairlines between
+   ------------------------------------------------------------------ */
+
+.kit {
   display: grid;
-  place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 50%;
-  background: #FFFFFF;
+  gap: 1px;
+  margin-top: 1rem;
+  padding: 0;
+  list-style: none;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  overflow: hidden;
 }
-.logo img { width: 1.125rem; height: 1.125rem; object-fit: contain; }
+@media (min-width: 40rem) { .kit { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 84rem) { .kit { grid-template-columns: repeat(4, 1fr); } }
+
+.kit__cell {
+  padding: 1.35rem 1.25rem 1.5rem;
+  background: var(--card);
+}
+.kit__cell h4 {
+  margin-bottom: 0.85rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0;
+  list-style: none;
+}
+.tags li {
+  padding: 0.3rem 0.65rem;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
 
 /* ------------------------------------------------------------------
    10. Certifications: one card each, with the issuer's logo
@@ -606,7 +816,7 @@ h3 {
 
 .certs {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
   gap: 1rem;
   padding: 0;
   list-style: none;
@@ -615,7 +825,7 @@ h3 {
   display: flex;
   flex-direction: column;
   padding: 1.5rem;
-  background: var(--bg);
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: 1.25rem;
   transition: border-color 0.2s;
@@ -647,17 +857,17 @@ h3 {
 .cert__by { margin-top: 0.3rem; }
 .cert .meta { margin-top: auto; padding-top: 1.25rem; }
 
-.fineprint {
-  margin-top: 1.25rem;
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-
 /* ------------------------------------------------------------------
-   11. Contact
+   11. Contact: big links on the olive backdrop
    ------------------------------------------------------------------ */
 
-.contact { padding: 0; list-style: none; }
+#contact {
+  display: grid;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+.contact { max-width: 52rem; padding: 0; list-style: none; }
 .contact a {
   display: flex;
   align-items: center;
@@ -666,7 +876,7 @@ h3 {
   padding: clamp(1rem, 2.5vh, 1.75rem) 0;
   border-top: 1px solid var(--line);
   color: var(--fg);
-  font-size: clamp(1.125rem, 0.75rem + 2.6vw, 2.75rem);
+  font-size: clamp(1rem, 0.6rem + 2.2vw, 2.5rem);
   font-weight: 600;
   letter-spacing: -0.02em;
   text-decoration: none;
@@ -691,18 +901,33 @@ h3 {
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 
-  /* Home, on load: the text rises in and the sheets fan out from behind the photo. */
+  /* Home, when the page loads: the name and the lines under it rise in. */
   .hero h1,
   .hero__role,
   .hero__lead,
-  .hero__links { animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
-  .hero__role { animation-delay: 0.08s; }
-  .hero__lead { animation-delay: 0.16s; }
-  .hero__links { animation-delay: 0.24s; }
-  .portrait__frame { animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
-  .portrait__sheet { animation: fan 1s cubic-bezier(0.16, 1, 0.3, 1) 0.35s backwards; }
-  .portrait__sheet:nth-child(1) { animation-delay: 0.5s; }
+  .hero__links {
+    animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+  .hero__role { --i: 1; }
+  .hero__lead { --i: 2; }
+  .hero__links { --i: 3; }
+  .portrait { animation: appear 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.1s backwards; }
 
+  /* Further down: headings and items rise in as they scroll into view.
+     main.js gives them "reveal", adds "wait" while they are still below
+     the screen, and takes "wait" off when they come into view. */
+  .reveal {
+    transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                border-color 0.2s;
+  }
+  .reveal.wait {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+
+  /* Light/dark: a short cross-fade */
   ::view-transition-old(root),
   ::view-transition-new(root) { animation-duration: 0.35s; }
 }
@@ -710,8 +935,8 @@ h3 {
 @keyframes rise {
   from { opacity: 0; transform: translateY(1.25rem); }
 }
-@keyframes fan {
-  from { opacity: 0; transform: none; }
+@keyframes appear {
+  from { opacity: 0; transform: translateY(1.5rem) scale(0.98); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -722,20 +947,15 @@ h3 {
 }
 
 /* ------------------------------------------------------------------
-   13. Print: plain flow, no bar
+   13. Print: no rail, everything in place
    ------------------------------------------------------------------ */
 
 @media print {
-  .bar, .skip { display: none; }
-  .sheet {
-    position: static !important;
-    min-height: 0;
-    margin-top: 0 !important;
-    box-shadow: none !important;
-  }
-  .sheet::after { display: none; }
-  .sheet__in { padding-block: 2rem; transform: none !important; }
-  .split > h2,
-  .split__body { opacity: 1 !important; transform: none !important; }
-  .timeline::after { transform: none !important; }
+  .rail, .skip { display: none; }
+  .section, .hero, .about { padding-right: 0; box-shadow: none; }
+  .section + .section, .about { margin-top: 0; }
+  .hero, #contact { min-height: 0; }
+  .reveal.wait { opacity: 1; transform: none; }
+  .card { transform: none !important; opacity: 1 !important; }
+  .timeline::after { transform: none; }
 }
