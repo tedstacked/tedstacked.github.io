@@ -78,7 +78,15 @@
   color-scheme: dark;
 }
 
-@media (min-width: 64rem) {
+@media (min-width: 48rem) {
+  :root {
+    --gutter: 2rem;
+    --gutter-end: 0.75rem;
+  }
+}
+
+/* From here up the rail shows names next to its icons, so it needs more room. */
+@media (min-width: 80rem) {
   :root {
     --rail-space: 12.5rem;
     --gutter: clamp(2rem, 4vw, 3.5rem);
@@ -144,7 +152,8 @@ h3 {
 
 /* ------------------------------------------------------------------
    3. The rail: section links and the light/dark switch, on the right
-   Icons only on small screens, icons and names from 64rem up.
+   Icons only up to 80rem wide, icons and names from there up, so the
+   page keeps its width on laptops and tablets.
    ------------------------------------------------------------------ */
 
 .rail {
@@ -275,7 +284,7 @@ html:not(.js) .switch { display: none; }
 :root[data-theme="dark"] .switch__sun { opacity: 0; transform: rotate(60deg); }
 :root[data-theme="dark"] .switch__moon { opacity: 1; transform: none; }
 
-@media (min-width: 64rem) {
+@media (min-width: 80rem) {
   .rail {
     right: 1.25rem;
     align-items: stretch;
@@ -375,7 +384,7 @@ html:not(.js) .switch { display: none; }
 }
 
 .hero h1 {
-  font-size: clamp(2.5rem, 1.2rem + 4.6vw, 5.25rem);
+  font-size: clamp(2.5rem, 1.2rem + 4.6vw, 4rem);
   font-weight: 700;
   line-height: 0.94;
   letter-spacing: -0.04em;
@@ -421,8 +430,11 @@ html:not(.js) .switch { display: none; }
 /* The photo. No frame: the mask cuts it to the person's outline and fades the
    chest out, so it sits straight on the backdrop. */
 .portrait {
-  width: min(100%, 19rem);
-  margin-left: -1.75rem;   /* the picture has empty space at its sides; this lines the shoulder up with the text */
+  /* Stacked above the name, the photo is as wide as the screen allows: larger
+     than it is beside the name on a tablet. The picture has empty space at its
+     sides, so it may run a little past the text on both sides. */
+  width: min(100% + 3.5rem, 27rem);
+  margin-left: -1.75rem;
 }
 .portrait img {
   display: block;
@@ -432,19 +444,31 @@ html:not(.js) .switch { display: none; }
   mask: url("assets/profile-mask.png") center / 100% 100% no-repeat;
 }
 
-/* From tablet width up: photo on the left, name and intro on the right, their
-   tops level. They stay side by side at every wider size; only the photo's
-   size changes with the window. */
-@media (min-width: 40rem) {
+/* From 56rem up: photo on the left, text on the right, side by side at
+   every wider size. The name starts level with the top of the photo and the
+   links sit level with its bottom (when the text is shorter than the photo;
+   if it is longer, the links simply follow the text). The photo never goes
+   below 21rem here: it holds its size as the window narrows. */
+@media (min-width: 56rem) {
   .hero { --glow-x: 26%; --glow-y: 46%; }
+  .hero h1 { font-size: clamp(2.5rem, 8.6vw - 1.6rem, 5.25rem); }
   .hero__in {
     grid-template-columns: auto minmax(0, 1fr);
-    align-items: start;
+    align-items: stretch;
     column-gap: clamp(1rem, 3vw, 3rem);
   }
   .portrait {
-    width: clamp(14rem, 36vw, 30rem);
+    align-self: start;
+    width: clamp(21rem, 40vw, 31rem);
     margin: -1.25rem 0 0 -1.75rem;   /* up a little, so the hair is level with the top of the name */
+  }
+  .hero__text {
+    display: flex;
+    flex-direction: column;
+  }
+  .hero__links {
+    margin-top: auto;      /* pushes the links down to the foot of the photo */
+    padding-top: 1.75rem;
   }
 }
 
@@ -841,7 +865,7 @@ html:not(.js) .switch { display: none; }
   /* An odd one out at the end takes the whole last row. */
   .kit__cell:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
-@media (min-width: 72rem) {
+@media (min-width: 64rem) {
   /* Three columns. The last cell stretches over whatever is left of its row. */
   .kit { grid-template-columns: repeat(3, 1fr); }
   .kit__cell:last-child:nth-child(odd) { grid-column: auto; }
