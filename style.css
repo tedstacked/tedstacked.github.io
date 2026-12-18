@@ -351,8 +351,6 @@ html:not(.js) .switch { display: none; }
   line-height: 1;
   letter-spacing: -0.035em;
 }
-.section > .wrap > h3 { margin-top: 2.75rem; }
-.section > .wrap > h2 + h3 { margin-top: 0; }
 
 /* ------------------------------------------------------------------
    5. Home: name and photo on the olive backdrop
@@ -852,16 +850,14 @@ html:not(.js) .switch { display: none; }
   background: none;
   border: 1px dashed var(--border-strong);
 }
-.section > .wrap > h3 + .chips { margin-top: 1rem; }
 
 /* ------------------------------------------------------------------
-   9. Stack: one cell per area, in a grid with hairlines between
+   9. Tech stack: one cell per area, in a grid with hairlines between
    ------------------------------------------------------------------ */
 
 .kit {
   display: grid;
   gap: 1px;
-  margin-top: 1rem;
   padding: 0;
   list-style: none;
   background: var(--border);
@@ -869,8 +865,15 @@ html:not(.js) .switch { display: none; }
   border-radius: 1.25rem;
   overflow: hidden;
 }
-@media (min-width: 40rem) { .kit { grid-template-columns: 1fr 1fr; } }
-@media (min-width: 84rem) { .kit { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 40rem) {
+  .kit { grid-template-columns: 1fr 1fr; }
+  /* An odd one out at the end takes the whole last row. */
+  .kit__cell:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (min-width: 72rem) {
+  .kit { grid-template-columns: repeat(3, 1fr); }
+  .kit__cell:last-child:nth-child(odd) { grid-column: auto; }
+}
 
 .kit__cell {
   padding: 1.35rem 1.25rem 1.5rem;

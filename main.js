@@ -61,7 +61,7 @@
   //    Things already on screen when the page loads are left alone.
   // ------------------------------------------------------------------
 
-  var risers = '.about h2, .prose, .deck h3, .section > .wrap > h2, .section > .wrap > h3, .section > .wrap > .chips, .lift > *';
+  var risers = '.about h2, .prose, .deck h3, .section > .wrap > h2, .lift > *';
 
   function startRising() {
     if (calm.matches || !window.IntersectionObserver) return;
