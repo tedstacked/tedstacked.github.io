@@ -224,7 +224,8 @@ h3 {
 }
 
 /* The switch: a track with a knob that slides. Sun = light, moon = dark.
-   On small screens the whole track is turned on its side to fit the rail. */
+   In the narrow rail it stands upright and the knob slides down;
+   in the wide rail it lies flat and the knob slides right. */
 .switch {
   flex: none;
   display: grid;
@@ -243,12 +244,11 @@ html:not(.js) .switch { display: none; }
   position: relative;
   display: block;
   flex: none;
-  width: 3.75rem;
-  height: 2rem;
+  width: 2rem;
+  height: 3.75rem;
   background: var(--surface-2);
   border: 1px solid var(--border-strong);
   border-radius: 999px;
-  transform: rotate(90deg);
 }
 .switch__knob {
   position: absolute;
@@ -267,12 +267,11 @@ html:not(.js) .switch { display: none; }
   grid-area: 1 / 1;
   width: 1rem;
   height: 1rem;
-  rotate: -90deg;   /* keeps the sun and moon upright inside the turned track */
   transition: opacity 0.2s, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .switch__moon { opacity: 0; transform: rotate(-60deg); }
 
-:root[data-theme="dark"] .switch__knob { transform: translateX(1.75rem); }
+:root[data-theme="dark"] .switch__knob { transform: translateY(1.75rem); }
 :root[data-theme="dark"] .switch__sun { opacity: 0; transform: rotate(60deg); }
 :root[data-theme="dark"] .switch__moon { opacity: 1; transform: none; }
 
@@ -299,8 +298,8 @@ html:not(.js) .switch { display: none; }
     height: 2.75rem;
     margin-top: 0.25rem;
   }
-  .switch__track { transform: none; }
-  .switch__knob .icon { rotate: none; }
+  .switch__track { width: 3.75rem; height: 2rem; }
+  :root[data-theme="dark"] .switch__knob { transform: translateX(1.75rem); }
 }
 
 /* ------------------------------------------------------------------
