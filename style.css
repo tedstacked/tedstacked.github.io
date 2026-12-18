@@ -483,6 +483,7 @@ html:not(.js) .switch { display: none; }
 .about {
   position: relative;
   isolation: isolate;   /* keeps the moving cards in their own layer, under the rail */
+  overflow-x: clip;     /* a card in mid-flight never makes the page scroll sideways */
   margin-top: -2rem;
   padding-right: var(--rail-space);
   border-radius: 2rem 2rem 0 0;
