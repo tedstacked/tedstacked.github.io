@@ -9,7 +9,6 @@ Built with Claude Code.
 - `index.html`: the page
 - `style.css`: layout and colours (light and dark)
 - `theme.js`: the light/dark switch
-- `content.md`: the source words for each section
 
 ## Run it
 
