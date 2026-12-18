@@ -566,10 +566,10 @@ html:not(.js) .switch { display: none; }
   line-height: 1.3;
 }
 
-/* While the cards are piling up, main.js moves them on every scroll step. */
+/* While the cards are piling up, main.js drops them one at a time. This is the drop. */
 .deck.is-stacking .card {
   will-change: transform, opacity;
-  transition: transform 0.22s ease-out, opacity 0.22s linear;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s linear;
 }
 
 /* A tool's logo on a white disc, so it reads in dark mode too. */
