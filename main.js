@@ -61,7 +61,8 @@
   //    Things already on screen when the page loads are left alone.
   // ------------------------------------------------------------------
 
-  var risers = '.about h2, .prose, .deck h3, .section > .wrap > h2, .lift > *';
+  // (The Tech stack grid rises as one piece: a cell on its own would leave a blank block.)
+  var risers = '.about h2, .prose, .deck h3, .section > .wrap > h2, .kit, .lift > *';
 
   function startRising() {
     if (calm.matches || !window.IntersectionObserver) return;

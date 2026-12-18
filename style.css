@@ -869,8 +869,11 @@ html:not(.js) .switch { display: none; }
   .kit__cell:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 @media (min-width: 72rem) {
+  /* Three columns. The last cell stretches over whatever is left of its row. */
   .kit { grid-template-columns: repeat(3, 1fr); }
   .kit__cell:last-child:nth-child(odd) { grid-column: auto; }
+  .kit__cell:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
+  .kit__cell:last-child:nth-child(3n + 2) { grid-column: span 2; }
 }
 
 .kit__cell {
