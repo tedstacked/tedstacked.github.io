@@ -23,4 +23,5 @@ From this folder run `python3 -m http.server 4173`, then open `http://localhost:
 - Font: [Familjen Grotesk](https://github.com/Familjen-Sthlm/Familjen-Grotesk), SIL Open Font License (`fonts/OFL.txt`)
 - Icons: [Lucide](https://lucide.dev), ISC License.
 - Logos: [gilbarbara/logos](https://github.com/gilbarbara/logos), CC0. Product names and logos are trademarks of their owners.
+- The incident.io and Forethought icons are the site icons from incident.io and forethought.ai.
 - Google's "G" mark is drawn in `index.html` (the `i-google` icon), not taken from a file.
