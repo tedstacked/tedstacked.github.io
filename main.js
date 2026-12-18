@@ -159,12 +159,24 @@
     }
   }
 
-  // Deal: top card first, each one a moment after the last. About three seconds in all.
+  // Deal: one row of the grid at a time, top row first. Every card of a row
+  // leaves the pile at the same moment, so the number of batches follows the
+  // number of columns the window has room for. About a second and a half.
   function deal() {
     if (state !== 'piled') return;
     state = 'dealing';
     deck.classList.remove('is-piled');
     var left = cards.length;
+
+    // Cards in the same row have the same offsetTop: list the rows from the top down.
+    var rows = [];
+    cards.forEach(function (card) {
+      if (rows.indexOf(card.offsetTop) === -1) rows.push(card.offsetTop);
+    });
+    rows.sort(function (a, b) { return a - b; });
+    // The wait between two rows. With many rows (a narrow window) it gets shorter,
+    // so the last row never starts more than a second after the first.
+    var wait = Math.min(170, 1000 / Math.max(1, rows.length - 1));
 
     cards.forEach(function (card, i) {
       var spot = spots[i];
@@ -173,7 +185,7 @@
 
       var flight = card.animate(
         [{ transform: from }, { transform: half, offset: 0.55 }, { transform: 'none' }],
-        { duration: 650, delay: i * 110, easing: 'cubic-bezier(0.25, 0.8, 0.25, 1)', fill: 'both' }
+        { duration: 650, delay: rows.indexOf(card.offsetTop) * wait, easing: 'cubic-bezier(0.25, 0.8, 0.25, 1)', fill: 'both' }
       );
       flight.onfinish = function () {
         card.style.transform = card.style.zIndex = '';
