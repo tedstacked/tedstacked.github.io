@@ -658,11 +658,8 @@ html:not(.js) .switch { display: none; }
 .card--member { border-color: var(--brand); }
 .js .card--member:not(.is-out) { display: none; }
 
-/* While the cards are piling up, main.js drops them one at a time. This is the drop. */
-.deck.is-stacking .card {
-  will-change: transform, opacity;
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s linear;
-}
+/* Until they are dealt, main.js holds the cards on the pile. */
+.deck.is-piled .card { will-change: transform; }
 
 /* A tool's logo on a white disc, so it reads in dark mode too. */
 .logo {

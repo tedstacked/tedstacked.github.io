@@ -90,9 +90,9 @@
 
   // ------------------------------------------------------------------
   // 3. The cards under "Current tech stack at Fivetran".
-  //    stacking: as you scroll, the cards drop one by one onto a pile.
-  //    dealing:  when the pile is complete, they are dealt into the grid.
-  //    dealt:    they stay put until the page is loaded again.
+  //    piled:   when the page loads, every card sits on a pile.
+  //    dealing: once the grid has come into view, they are dealt into it.
+  //    dealt:   they stay put until the page is loaded again.
   // ------------------------------------------------------------------
 
   var about = document.querySelector('.about');
@@ -104,31 +104,27 @@
   var nudge = [-5, 6, -8, 4, -3, 7];            // pixels: how far it sits off-centre
   var spots = [];                               // for each card: where it sits on the pile
   var state = 'idle';
-  var landed = 0;       // how many cards are on the pile right now
-  var wanted = 0;       // how many should be, for where the page is scrolled to
-  var dropper = null;   // the timer that drops (or lifts) one card at a time
-  var dealSoon = null;  // the short wait between the last card landing and the deal
+  var dealSoon = null;   // the short wait between the grid coming into view and the deal
 
   function startDeck() {
     if (!deck || !cards.length || calm.matches || !cards[0].animate) return;
-    state = 'stacking';
-    measureDeck();                        // lifts every card off the grid, unseen
-    deck.offsetWidth;                     // let that take hold before any movement is animated
-    deck.classList.add('is-stacking');
+    state = 'piled';
+    deck.classList.add('is-piled');
+    measureDeck();
   }
 
-  // Work out, for each card, the move from its place in the grid to its place on the pile.
-  // offsetLeft/offsetTop ignore transforms, so this is safe to run while cards are moved.
+  // Work out, for each card, the move from its place in the grid to its place
+  // on the pile, and put it there. offsetLeft/offsetTop ignore transforms, so
+  // this is safe to run again when the window changes size.
   function measureDeck() {
-    if (state !== 'stacking') return;
+    if (state !== 'piled') return;
     var n = cards.length;
     spots = cards.map(function (card, i) {
       var level = n - 1 - i;   // the first card in the grid is dealt first, so it lies on top
       var w = card.offsetWidth;
       var h = card.offsetHeight;
       var scale = Math.max(0.7, Math.min(1, pile.offsetWidth / w, 216 / w));   // on the pile, no card is wider than 216px
-      // The pile is at most 240px tall, so its top is still on screen when the last card lands.
-      var tall = Math.min(pile.offsetHeight, 240);
+      var tall = Math.min(pile.offsetHeight, 240);                              // and the pile is at most 240px tall
       var step = Math.max(3, Math.min((tall - h * scale) / (n - 1), h * scale * 0.86));
       var x = pile.offsetLeft + pile.offsetWidth / 2 + nudge[level % nudge.length];
       var y = pile.offsetTop + pile.offsetHeight - (h * scale) / 2 - level * step;
@@ -140,85 +136,46 @@
         scale: scale
       };
     });
-    for (var level = 0; level < n; level += 1) place(level, level < landed);
+    cards.forEach(function (card, i) {
+      card.style.transform = pose(spots[i]);
+      card.style.zIndex = spots[i].level + 1;
+    });
   }
 
-  function pose(spot, drop, turn) {
-    return 'translate(' + spot.x.toFixed(1) + 'px,' + (spot.y + drop).toFixed(1) + 'px) rotate(' + turn.toFixed(2) + 'deg) scale(' + spot.scale.toFixed(3) + ')';
+  function pose(spot) {
+    return 'translate(' + spot.x.toFixed(1) + 'px,' + spot.y.toFixed(1) + 'px) rotate(' + spot.turn + 'deg) scale(' + spot.scale.toFixed(3) + ')';
   }
 
-  // How far along the stacking is, from 0 (nothing yet) to 1 (pile complete).
-  // It starts when the foot of the pile comes on screen and ends when the grid
-  // is comfortably in view, or the page cannot scroll any further.
-  function deckProgress(screen) {
-    var foot = pile.getBoundingClientRect().bottom;
-    var since = screen * 0.94 - foot;
-    if (since <= 0) return 0;
+  // Deal once the grid is properly on screen and has stayed there for a moment.
+  // (The wait means a jump past it from the rail does not set it off unseen.)
+  function watchDeck(screen) {
     var box = grid.getBoundingClientRect();
-    var left = box.top + box.height / 2 - screen * 0.62;
-    var room = root.scrollHeight - screen - window.scrollY;
-    left = Math.min(left, room);
-    if (left <= 1) return 1;
-    return clamp(since / (since + left));
-  }
-
-  // Put one card on the pile, or lift it back off. Level 0 is the bottom card.
-  function place(level, down) {
-    var i = cards.length - 1 - level;
-    var spot = spots[i];
-    var side = level % 2 ? 14 : -14;
-    cards[i].style.transform = down ? pose(spot, 0, spot.turn) : pose(spot, -90, spot.turn + side);
-    cards[i].style.opacity = down ? 1 : 0;
-    cards[i].style.zIndex = level + 1;
-  }
-
-  // Scrolling only decides how many cards should be on the pile. A timer then
-  // drops them one at a time, so each landing can be seen however fast you scroll.
-  function stackTo(progress) {
-    wanted = progress >= 1 ? cards.length : Math.floor(progress * cards.length);
-    if (!dropper && wanted !== landed) dropper = setInterval(dropOne, 90);
-  }
-
-  function dropOne() {
-    if (landed < wanted) {
-      place(landed, true);
-      landed += 1;
-    } else if (landed > wanted) {
-      landed -= 1;
-      place(landed, false);
-    }
-    if (landed !== wanted) return;
-
-    clearInterval(dropper);
-    dropper = null;
-    clearTimeout(dealSoon);
-    // The pile is complete: a short pause, then deal (unless you have scrolled back up).
-    if (landed === cards.length) {
-      dealSoon = setTimeout(function () {
-        if (state === 'stacking' && wanted === cards.length) deal();
-      }, 500);
+    var inView = box.top < screen * 0.6 && box.bottom > screen * 0.25;
+    if (inView && !dealSoon) dealSoon = setTimeout(deal, 300);
+    if (!inView && dealSoon) {
+      clearTimeout(dealSoon);
+      dealSoon = null;
     }
   }
 
   // Deal: top card first, each one a moment after the last. About three seconds in all.
   function deal() {
+    if (state !== 'piled') return;
     state = 'dealing';
-    deck.classList.remove('is-stacking');
+    deck.classList.remove('is-piled');
     var left = cards.length;
 
     cards.forEach(function (card, i) {
       var spot = spots[i];
-      var from = pose(spot, 0, spot.turn);
+      var from = pose(spot);
       var half = 'translate(' + (spot.x * 0.42).toFixed(1) + 'px,' + (spot.y * 0.42 - 28).toFixed(1) + 'px) rotate(' + (spot.turn - 9) + 'deg) scale(' + ((spot.scale + 1) / 2).toFixed(3) + ')';
-      card.style.transform = from;
-      card.style.opacity = 1;
 
       var flight = card.animate(
         [{ transform: from }, { transform: half, offset: 0.55 }, { transform: 'none' }],
         { duration: 650, delay: i * 110, easing: 'cubic-bezier(0.25, 0.8, 0.25, 1)', fill: 'both' }
       );
       flight.onfinish = function () {
-        card.style.transform = card.style.opacity = card.style.zIndex = '';
+        card.style.transform = card.style.zIndex = '';
         flight.cancel();
         left -= 1;
         if (left === 0) finishDeck();
@@ -231,16 +188,15 @@
     deck.classList.add('is-dealt');   // style.css fans the group cards out once
   }
 
-  // If someone turns on Reduce Motion part-way, put the cards straight in the grid.
+  // If someone turns on Reduce Motion before the deal, put the cards straight in the grid.
   function stopDeck() {
-    if (state !== 'stacking') return;
-    finishDeck();
-    clearInterval(dropper);
+    if (state !== 'piled') return;
     clearTimeout(dealSoon);
-    deck.classList.remove('is-stacking');
+    deck.classList.remove('is-piled');
     cards.forEach(function (card) {
-      card.style.transform = card.style.opacity = card.style.zIndex = '';
+      card.style.transform = card.style.zIndex = '';
     });
+    finishDeck();
   }
 
   // ------------------------------------------------------------------
@@ -284,7 +240,7 @@
 
   function toggleGroup(group) {
     // Not while the cards are still on the pile or in the air.
-    if (group.busy || state === 'stacking' || state === 'dealing') return;
+    if (group.busy || state === 'piled' || state === 'dealing') return;
 
     var face = group.querySelector('.card__face');
     var members = membersOf(group);
@@ -368,7 +324,7 @@
     var screen = window.innerHeight;
     findCurrent(screen);
 
-    if (state === 'stacking') stackTo(deckProgress(screen));
+    if (state === 'piled') watchDeck(screen);
 
     if (line) {
       // --read: how far down the timeline you have scrolled (0 to 1).
