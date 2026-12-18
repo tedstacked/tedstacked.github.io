@@ -530,7 +530,6 @@ html:not(.js) .switch { display: none; }
   grid-area: cards;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-flow: dense;
   gap: 0.6rem;
   padding: 0;
   list-style: none;
@@ -556,15 +555,109 @@ html:not(.js) .switch { display: none; }
   font-weight: 600;
   line-height: 1.2;
 }
-/* A card that stands for a group: the name, with its members in small text under it. */
-.card--wide { grid-column: 1 / -1; }
-.card__text { display: grid; min-width: 0; }
-.card small {
-  color: var(--muted);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  line-height: 1.3;
+/* A group card (SSO, Data warehouses) holds more cards. It looks like a small
+   fan of cards and is a button: press it and its cards are dealt into the grid
+   right after it; press again and they go back. */
+.card--group {
+  position: relative;
+  isolation: isolate;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
 }
+/* The two cards peeking out from behind */
+.card--group::before,
+.card--group::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--card);
+  border: 1px solid var(--brand);
+  border-radius: inherit;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s;
+}
+.card--group::before { transform: rotate(-4deg) translate(-2px, 2px); }
+.card--group::after { transform: rotate(4deg) translate(2px, -1px); }
+
+/* The front of the group card: the button itself */
+.card__face {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0.5rem;
+  background: var(--brand-soft);
+  border: 1px solid var(--brand);
+  border-radius: inherit;
+  box-shadow: 0 0.75rem 1.25rem -0.75rem rgb(0 0 0 / 0.45);
+  color: var(--on-brand-soft);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s;
+}
+/* The olive fill that fades in on hover, and stays while the group is open */
+.card__face::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--brand-grad);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.card__face .logo,
+.card__more {
+  background: var(--brand);
+  color: var(--on-brand);
+  transition: background-color 0.2s, color 0.2s;
+}
+/* "+3": how many cards are inside. A minus sign once they are out. */
+.card__more {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: 2rem;
+  height: 1.5rem;
+  margin-left: auto;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+.card__less { display: none; width: 0.9rem; height: 0.9rem; }
+
+@media (hover: hover) {
+  .card--group:hover .card__face { transform: scale(1.06); color: var(--on-brand); }
+  .card--group:hover .card__face::before { opacity: 1; }
+  .card--group:hover .card__face .logo,
+  .card--group:hover .card__more { background: var(--on-brand); color: var(--brand); }
+  .card--group:hover::before { transform: rotate(-8deg) translate(-4px, 3px); }
+  .card--group:hover::after { transform: rotate(8deg) translate(4px, -2px); }
+}
+.card__face:active { transform: scale(0.97); }
+
+/* Open: the fan is gone (its cards are in the grid) and the front stays filled. */
+.card--group.is-open .card__face { color: var(--on-brand); }
+.card--group.is-open .card__face::before { opacity: 1; }
+.card--group.is-open .card__face .logo,
+.card--group.is-open .card__more { background: var(--on-brand); color: var(--brand); }
+.card--group.is-open::before,
+.card--group.is-open::after { transform: none; opacity: 0; }
+.card--group.is-open .card__count { display: none; }
+.card--group.is-open .card__less { display: block; }
+
+/* A card that belongs to a group. Hidden until its group is opened
+   (only when JavaScript is running; without it they simply show). */
+.card--member { border-color: var(--brand); }
+.js .card--member:not(.is-out) { display: none; }
 
 /* While the cards are piling up, main.js drops them one at a time. This is the drop. */
 .deck.is-stacking .card {
@@ -608,8 +701,9 @@ html:not(.js) .switch { display: none; }
   .deck { display: contents; }
   .deck h3 { margin-top: 1rem; }
   .deck__cards { grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); margin-top: -0.75rem; }
-  .card--wide { grid-column: auto; }
   .card { gap: 0.6rem; padding: 0.5rem 0.9rem 0.5rem 0.6rem; font-size: 0.9375rem; }
+  .card--group { padding: 0; }
+  .card__face { gap: 0.6rem; padding: 0.5rem 0.6rem; }
   .deck__pile { grid-area: pile; align-self: stretch; height: auto; }
 }
 
@@ -922,6 +1016,10 @@ html:not(.js) .switch { display: none; }
     transform: translateY(1.5rem);
   }
 
+  /* Once the cards are dealt, the group cards fan out once to catch the eye. */
+  .deck.is-dealt .card--group:not(.is-open)::before { animation: peek-left 1.3s cubic-bezier(0.16, 1, 0.3, 1) 0.5s; }
+  .deck.is-dealt .card--group:not(.is-open)::after { animation: peek-right 1.3s cubic-bezier(0.16, 1, 0.3, 1) 0.5s; }
+
   /* Light/dark: a short cross-fade */
   ::view-transition-old(root),
   ::view-transition-new(root) { animation-duration: 0.35s; }
@@ -932,6 +1030,12 @@ html:not(.js) .switch { display: none; }
 }
 @keyframes appear {
   from { opacity: 0; transform: translateY(1.5rem) scale(0.98); }
+}
+@keyframes peek-left {
+  35% { transform: rotate(-11deg) translate(-5px, 4px); }
+}
+@keyframes peek-right {
+  35% { transform: rotate(11deg) translate(5px, -3px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

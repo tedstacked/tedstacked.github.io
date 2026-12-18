@@ -99,7 +99,7 @@
   var deck = document.querySelector('.deck');
   var grid = document.querySelector('.deck__cards');
   var pile = document.querySelector('.deck__pile');
-  var cards = Array.prototype.slice.call(document.querySelectorAll('.deck .card'));
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.deck .card:not(.card--member)'));
   var lean = [-3, 2.5, -1.5, 3.5, -2.5, 1.5];   // degrees: how each card on the pile is turned
   var nudge = [-5, 6, -8, 4, -3, 7];            // pixels: how far it sits off-centre
   var spots = [];                               // for each card: where it sits on the pile
@@ -221,15 +221,20 @@
         card.style.transform = card.style.opacity = card.style.zIndex = '';
         flight.cancel();
         left -= 1;
-        if (left === 0) state = 'dealt';
+        if (left === 0) finishDeck();
       };
     });
+  }
+
+  function finishDeck() {
+    state = 'dealt';
+    deck.classList.add('is-dealt');   // style.css fans the group cards out once
   }
 
   // If someone turns on Reduce Motion part-way, put the cards straight in the grid.
   function stopDeck() {
     if (state !== 'stacking') return;
-    state = 'dealt';
+    finishDeck();
     clearInterval(dropper);
     clearTimeout(dealSoon);
     deck.classList.remove('is-stacking');
@@ -239,7 +244,122 @@
   }
 
   // ------------------------------------------------------------------
-  // 4. On scroll: the current section, the cards, and the Experience line.
+  // 4. Group cards (SSO, Data warehouses). Pressing one deals the member
+  //    cards that follow it into the grid; pressing again takes them back.
+  // ------------------------------------------------------------------
+
+  var flightEase = 'cubic-bezier(0.25, 0.8, 0.25, 1)';
+
+  function membersOf(group) {
+    var list = [];
+    var next = group.nextElementSibling;
+    while (next && next.classList.contains('card--member')) {
+      list.push(next);
+      next = next.nextElementSibling;
+    }
+    return list;
+  }
+
+  function boxes(list) {
+    return list.map(function (card) { return card.getBoundingClientRect(); });
+  }
+
+  // Cards that got pushed along slide from where they were to where they are now.
+  function settle(list, before) {
+    list.forEach(function (card, i) {
+      var now = card.getBoundingClientRect();
+      var dx = before[i].left - now.left;
+      var dy = before[i].top - now.top;
+      if (!dx && !dy) return;
+      card.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }], { duration: 450, easing: flightEase });
+    });
+  }
+
+  // How far a member card is from the middle of its group card.
+  function gap(group, member) {
+    var g = group.getBoundingClientRect();
+    var m = member.getBoundingClientRect();
+    return { x: g.left + g.width / 2 - m.left - m.width / 2, y: g.top + g.height / 2 - m.top - m.height / 2 };
+  }
+
+  function toggleGroup(group) {
+    // Not while the cards are still on the pile or in the air.
+    if (group.busy || state === 'stacking' || state === 'dealing') return;
+
+    var face = group.querySelector('.card__face');
+    var members = membersOf(group);
+    var others = Array.prototype.filter.call(deck.querySelectorAll('.card'), function (card) {
+      return card.offsetParent && members.indexOf(card) === -1;
+    });
+    var before = boxes(others);
+    var still = calm.matches || !group.animate;
+    var left = members.length;
+
+    if (!group.classList.contains('is-open')) {
+      // Open: show the members, then fly each one out from the group card.
+      group.classList.add('is-open');
+      face.setAttribute('aria-expanded', 'true');
+      members.forEach(function (member) { member.classList.add('is-out'); });
+      if (still) return;
+
+      group.busy = true;
+      settle(others, before);
+      members.forEach(function (member, i) {
+        var d = gap(group, member);
+        member.style.zIndex = 2;
+        var flight = member.animate([
+          { transform: 'translate(' + d.x + 'px,' + d.y + 'px) rotate(-6deg) scale(0.9)', opacity: 0 },
+          { opacity: 1, offset: 0.2 },
+          { transform: 'translate(' + d.x * 0.4 + 'px,' + (d.y * 0.4 - 24) + 'px) rotate(5deg) scale(0.96)', offset: 0.55 },
+          { transform: 'none', opacity: 1 }
+        ], { duration: 600, delay: i * 130, easing: flightEase, fill: 'backwards' });
+        flight.onfinish = function () {
+          member.style.zIndex = '';
+          left -= 1;
+          if (left === 0) group.busy = false;
+        };
+      });
+      return;
+    }
+
+    // Close: fly the members back, then hide them and let the rest close the gap.
+    group.classList.remove('is-open');
+    face.setAttribute('aria-expanded', 'false');
+
+    function tuckAway() {
+      before = boxes(others);
+      members.forEach(function (member) {
+        member.classList.remove('is-out');
+        member.getAnimations().forEach(function (flight) { flight.cancel(); });
+      });
+      if (!still) settle(others, before);
+      group.busy = false;
+    }
+    if (still) { tuckAway(); return; }
+
+    group.busy = true;
+    members.forEach(function (member, i) {
+      var d = gap(group, member);
+      var flight = member.animate([
+        { transform: 'none', opacity: 1 },
+        { transform: 'translate(' + d.x + 'px,' + d.y + 'px) rotate(-6deg) scale(0.9)', opacity: 0 }
+      ], { duration: 350, delay: (members.length - 1 - i) * 70, easing: 'cubic-bezier(0.5, 0, 0.75, 0.3)', fill: 'forwards' });
+      flight.onfinish = function () {
+        left -= 1;
+        if (left === 0) tuckAway();
+      };
+    });
+  }
+
+  if (deck) {
+    deck.addEventListener('click', function (event) {
+      var face = event.target.closest ? event.target.closest('.card__face') : null;
+      if (face) toggleGroup(face.parentNode);
+    });
+  }
+
+  // ------------------------------------------------------------------
+  // 5. On scroll: the current section, the cards, and the Experience line.
   // ------------------------------------------------------------------
 
   var line = document.querySelector('.timeline');
