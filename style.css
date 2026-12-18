@@ -365,16 +365,18 @@ html:not(.js) .switch { display: none; }
   padding-right: var(--rail-space);
   overflow: hidden;
 }
+/* The photo and the name are one group, in the middle of the screen.
+   On a phone the photo sits above the name, both on the same left edge. */
 .hero__in {
   display: grid;
   align-content: center;
   gap: 1.25rem;
-  padding-top: 1.5rem;
-  padding-bottom: 4.5rem;
+  padding-top: 2.5rem;
+  padding-bottom: 5rem;
 }
 
 .hero h1 {
-  font-size: clamp(2.75rem, 1.5rem + 6vw, 5.25rem);
+  font-size: clamp(2.5rem, 1.2rem + 4.6vw, 5.25rem);
   font-weight: 700;
   line-height: 0.94;
   letter-spacing: -0.04em;
@@ -438,9 +440,8 @@ html:not(.js) .switch { display: none; }
 /* The photo. No frame: the mask cuts it to the person's outline and fades the
    chest out, so it sits straight on the backdrop. */
 .portrait {
-  order: -1;   /* above the name on small screens */
-  width: min(100%, 21rem);
-  margin-inline: auto;
+  width: min(100%, 19rem);
+  margin-left: -1.75rem;   /* the picture has empty space at its sides; this lines the shoulder up with the text */
 }
 .portrait img {
   display: block;
@@ -450,28 +451,19 @@ html:not(.js) .switch { display: none; }
   mask: url("assets/profile-mask.png") center / 100% 100% no-repeat;
 }
 
+/* From tablet width up: photo on the left, name and intro on the right, their
+   tops level. They stay side by side at every wider size; only the photo's
+   size changes with the window. */
 @media (min-width: 40rem) {
-  .portrait { width: 26rem; }
-}
-
-@media (min-width: 60rem) {
-  .hero { --glow-x: 68%; --glow-y: 62%; }
-  /* Name on the left; the photo on the right, standing on the bottom edge. */
+  .hero { --glow-x: 26%; --glow-y: 46%; }
   .hero__in {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: minmax(0, 1fr);
-    align-content: stretch;
-    align-items: center;
-    gap: 2rem;
-    padding-top: 3rem;
-    padding-bottom: 0;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    column-gap: clamp(1rem, 3vw, 3rem);
   }
-  .hero__text { position: relative; z-index: 1; padding-bottom: 3rem; }
   .portrait {
-    order: 2;
-    align-self: end;
-    width: clamp(20rem, 46vw, 42rem);
-    margin: 0 0 0 -4rem;
+    width: clamp(14rem, 36vw, 30rem);
+    margin: -1.25rem 0 0 -1.75rem;   /* up a little, so the hair is level with the top of the name */
   }
 }
 
